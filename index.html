@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemEng 3D — Atomic, Periodic &amp; Reaction Lab</title>
+  <meta name="description" content="A futuristic black-background 3D chemical engineering website featuring a spinning hydrogen atom that breaks down into subatomic particles, a full 118-element phase-colored periodic table with real-life element images, multilingual support, and an interactive 3D reaction simulator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/becher-icon.svg" />
+</head>
+<body>
+  <!-- Subtle Futuristic Navigation Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#stage" class="brand" id="brandReset" title="Reset to Hydrogen (H)">
+        <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="currentColor" stroke-width="1.8" />
+          <ellipse cx="16" cy="16" rx="10" ry="4.5" transform="rotate(-25 16 16)" stroke="#2494FF" stroke-width="1.4" />
+          <circle cx="16" cy="16" r="3.4" fill="#FF2A3E" />
+        </svg>
+        <span class="brand-text">CHEM<span class="accent-blue">ENG</span> <span class="brand-badge">3D</span></span>
+      </a>
+
+      <div class="topbar-status" aria-hidden="true">
+        <span class="status-dot"></span>
+        <span>STP · 298.15 K · 1 atm</span>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Language Translator Selector -->
+        <label class="lang-select-wrap" title="Translate website">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+            <ellipse cx="12" cy="12" rx="4" ry="9" stroke="currentColor" stroke-width="1.5" />
+            <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          <select id="langSelect" aria-label="Select language">
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="zh">中文</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ja">日本語</option>
+            <option value="ar">العربية</option>
+            <option value="__web__">More Languages (Web)…</option>
+          </select>
+        </label>
+
+        <button type="button" class="nav-btn" id="btnPrev" aria-label="Previous element" title="Previous element">←</button>
+        <span class="nav-el-pill" id="navElPill">001 · H</span>
+        <button type="button" class="nav-btn" id="btnNext" aria-label="Next element" title="Next element">→</button>
+        <button type="button" class="nav-btn nav-btn-accent" id="navPeriodicBtn" data-i18n="periodicTable">Periodic Table</button>
+      </div>
+    </div>
+    <!-- Hidden Google Translate container only activated when user chooses "More Languages (Web)" -->
+    <div id="google_translate_element" class="web-translate-bar" hidden></div>
+  </header>
+
+  <main>
+    <!-- Primary 3D Atom Stage -->
+    <section class="atom-stage-section" id="stage" aria-label="Interactive 3D Atom Viewer">
+      <div class="stage-bg-glow" id="stageGlow" aria-hidden="true"></div>
+
+      <div class="stage-layout" id="stageLayout">
+        <!-- Left / Center 3D Viewport -->
+        <div class="viewport-col">
+          <div class="atom-heading">
+            <div class="atom-kicker">
+              <span class="kicker-num" id="atomNumberBadge">Z = 1</span>
+              <span class="phase-pill phase-gas" id="atomPhaseBadge">GAS · STP</span>
+              <span class="kicker-cat" id="atomCategoryBadge">Nonmetal</span>
+            </div>
+            <h1 class="atom-title">
+              <span id="atomSymbolTitle" class="title-sym">H</span>
+              <span id="atomNameTitle">Hydrogen</span>
+            </h1>
+            <p class="atom-hint" id="atomHint">
+              Click the atom to break it into subatomic particles · Drag to rotate in 3D
+            </p>
+          </div>
+
+          <div class="canvas-frame" id="canvasFrame">
+            <span class="hud-corner tl" aria-hidden="true"></span>
+            <span class="hud-corner tr" aria-hidden="true"></span>
+            <span class="hud-corner bl" aria-hidden="true"></span>
+            <span class="hud-corner br" aria-hidden="true"></span>
+
+            <canvas id="atomCanvas" role="button" tabindex="0" aria-label="Interactive 3D atom. Click or press Enter to break down or reassemble."></canvas>
+
+            <div class="canvas-overlay-top">
+              <span class="hud-chip" id="hudStateChip">
+                <i class="hud-dot"></i>
+                <span id="hudStateText">ASSEMBLED · SPINNING</span>
+              </span>
+              <span class="hud-chip hud-chip-muted">
+                <span class="legend-mini"><i class="dot-red"></i><span data-i18n="nucleus">Nucleus</span></span>
+                <span class="legend-mini"><i class="dot-blue"></i><span data-i18n="energyLevels">Energy Levels</span></span>
+              </span>
+            </div>
+
+            <div class="canvas-controls">
+              <button type="button" class="ctrl-btn ctrl-primary" id="toggleBreakdownBtn">
+                <span id="toggleBreakdownLabel">Break Down Atom</span>
+              </button>
+              <button type="button" class="ctrl-btn" id="toggleSpinBtn" aria-pressed="true">
+                Pause Spin
+              </button>
+              <button type="button" class="ctrl-btn" id="resetViewBtn" data-i18n="resetView">
+                Reset View
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Properties, Real-Life Photo & Subatomic Breakdown Panel -->
+        <aside class="info-panel" id="infoPanel" aria-live="polite" aria-hidden="true">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker" id="panelKicker">QUANTUM &amp; NUCLEAR TELEMETRY</span>
+              <h2 id="panelTitle">Hydrogen <span class="panel-sym">H</span></h2>
+            </div>
+            <button type="button" class="panel-close" id="closePanelBtn" aria-label="Close properties panel" title="Reassemble &amp; close">×</button>
+          </div>
+
+          <!-- Real-Life Element Appearance Card -->
+          <div class="panel-block photo-block">
+            <div class="block-label-row">
+              <span class="block-label" id="panelRealLifeLabel">Real-Life Appearance</span>
+              <span class="photo-badge" id="panelPhotoBadge">Real-Life Specimen</span>
+            </div>
+            <div class="specimen-wrap">
+              <img id="panelSpecimenImg" alt="Real-life appearance of element" />
+            </div>
+            <label class="specimen-rotation" for="specimenRotation">
+              <span>Rotate image</span>
+              <input id="specimenRotation" type="range" min="0" max="360" value="0" aria-label="Rotate specimen image" />
+              <output id="specimenRotationValue">0°</output>
+            </label>
+            <p class="specimen-caption" id="panelSpecimenDesc"></p>
+          </div>
+
+          <!-- Electronic Configuration -->
+          <div class="panel-block config-block">
+            <div class="block-label" id="panelConfigLabel">Electronic Configuration</div>
+            <div class="config-value" id="panelConfig">1s¹</div>
+            <div class="shells-row" id="panelShells"></div>
+          </div>
+
+          <!-- Nucleons Breakdown -->
+          <div class="panel-block">
+            <div class="block-label-row">
+              <span class="block-label"><span id="panelNucleonPrefix">Nucleons (Mass Number A =</span> <strong id="panelMassNum">1</strong>)</span>
+              <span class="nucleon-sub" id="panelNucleonFormula">1 p⁺ + 0 n⁰</span>
+            </div>
+            <div class="particle-counters">
+              <div class="p-counter p-proton">
+                <span class="p-dot"></span>
+                <span class="p-num" id="panelProtons">1</span>
+                <span class="p-lbl" id="lblProtons">Protons</span>
+              </div>
+              <div class="p-counter p-neutron">
+                <span class="p-dot"></span>
+                <span class="p-num" id="panelNeutrons">0</span>
+                <span class="p-lbl" id="lblNeutrons">Neutrons</span>
+              </div>
+              <div class="p-counter p-electron">
+                <span class="p-dot"></span>
+                <span class="p-num" id="panelElectrons">1</span>
+                <span class="p-lbl" id="lblElectrons">Electrons</span>
+              </div>
+            </div>
+            <div class="ratio-bar" aria-hidden="true">
+              <div class="ratio-protons" id="ratioProtons" style="width: 100%;"></div>
+              <div class="ratio-neutrons" id="ratioNeutrons" style="width: 0%;"></div>
+            </div>
+            <p class="quark-note" id="quarkNote"></p>
+          </div>
+
+          <!-- Physical & Chemical Properties -->
+          <div class="panel-block">
+            <div class="block-label" id="panelPropsLabel">Properties</div>
+            <div class="props-grid" id="panelPropsGrid"></div>
+          </div>
+
+          <!-- Chemical Engineering Context -->
+          <div class="panel-block eng-block">
+            <div class="block-label" id="panelRoleLabel">Chemical Engineering Role</div>
+            <p class="eng-note" id="panelNote"></p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Lighter Green "More" Tab + "Reactions" Tab Directly Below the Atom -->
+      <div class="more-tab-wrap">
+        <button type="button" class="more-tab more-tab-green" id="moreTabBtn" aria-expanded="false" aria-controls="periodicSection">
+          <span id="moreTabText">More</span>
+          <svg class="more-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button type="button" class="more-tab reaction-tab" id="reactionTabBtn" aria-expanded="false" aria-controls="reactionSection">
+          <svg class="rx-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="5.5" cy="9" r="3" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="12.5" cy="9" r="3" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8.5 9h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span id="reactionTabText">Reactions</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Interactive 3D Reaction Simulator Section -->
+    <section class="reaction-section" id="reactionSection" hidden>
+      <div class="periodic-inner">
+        <div class="rx-header">
+          <div>
+            <span class="section-kicker" id="rxKicker">3D CHEMICAL REACTION SIMULATOR</span>
+            <h2 id="rxTitle">Reaction Lab</h2>
+            <p class="periodic-sub" id="rxSub">Combine two or more elements to watch how their atoms interact in 3D, view hybridization, molecular geometry, and properties.</p>
+          </div>
+          <div class="rx-presets">
+            <span class="rx-preset-lbl" id="rxPresetsLabel">Quick Reactions:</span>
+            <button type="button" class="rx-chip" data-rx="H,O">H + O</button>
+            <button type="button" class="rx-chip" data-rx="Na,Cl">Na + Cl</button>
+            <button type="button" class="rx-chip" data-rx="N,H">N + H</button>
+            <button type="button" class="rx-chip" data-rx="C,H">C + H</button>
+            <button type="button" class="rx-chip" data-rx="H,S,O">H + S + O</button>
+            <button type="button" class="rx-chip" data-rx="C,H,O">C + H + O</button>
+            <button type="button" class="rx-chip rx-chip-purple" data-rx="He,Ne">He + Ne</button>
+          </div>
+        </div>
+
+        <div class="rx-builder">
+          <div class="rx-slots" id="rxSlots"></div>
+          <div class="rx-builder-actions">
+            <button type="button" class="rx-btn-sec" id="rxAddSlotBtn">+ Add Element</button>
+            <button type="button" class="rx-btn-primary" id="rxCombineBtn">Combine &amp; React</button>
+            <button type="button" class="rx-btn-sec" id="rxReplayBtn">Replay Animation</button>
+            <button type="button" class="rx-btn-sec" id="rxClearBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="rx-stage-grid">
+          <div class="rx-canvas-frame">
+            <span class="hud-corner tl" aria-hidden="true"></span>
+            <span class="hud-corner tr" aria-hidden="true"></span>
+            <span class="hud-corner bl" aria-hidden="true"></span>
+            <span class="hud-corner br" aria-hidden="true"></span>
+            <canvas id="reactionCanvas" aria-label="3D Chemical Reaction Animation"></canvas>
+            <div class="rx-canvas-hud">
+              <span class="hud-chip" id="rxStatusChip">
+                <i class="hud-dot"></i>
+                <span id="rxStatusText">COMBINING ATOMS...</span>
+              </span>
+            </div>
+          </div>
+
+          <aside class="rx-result-card" id="rxResultCard" aria-live="polite">
+            <div class="rx-eq-label" id="rxEqLabel">Balanced Equation</div>
+            <div class="rx-equation" id="rxEquation">2H₂ + O₂ → 2H₂O</div>
+            <h3 class="rx-product-name" id="rxProductName">Water <span class="rx-prod-formula">H₂O</span></h3>
+            <p class="rx-nothing-badge" id="rxNothingBadge" hidden>Result: Nothing</p>
+
+            <div class="rx-meta-grid" id="rxMetaGrid"></div>
+            <p class="rx-desc" id="rxDesc"></p>
+          </aside>
+        </div>
+
+        <div class="becher-lab panel-block">
+          <div class="becher-heading">
+            <div><span class="section-kicker">BERZELIUS BEAKER</span><h2>Temperature Test</h2><p class="periodic-sub">Choose substances, combine them, and vary the temperature to explore the product’s state.</p></div>
+            <div class="becher-selectors"><label>Substance A<select id="becherA"></select></label><span>+</span><label>Substance B<select id="becherB"></select></label><button class="rx-btn-primary" id="becherRun" type="button">Mix substances</button></div>
+          </div>
+          <div class="becher-workspace">
+            <div class="becher-visual" id="becherVisual" data-state="empty" aria-label="Berzelius beaker experiment result">
+              <div class="beaker-glass"><div class="beaker-liquid" id="beakerLiquid"></div><div class="beaker-bubbles" aria-hidden="true">···</div></div>
+              <div class="beaker-heat" aria-hidden="true"></div>
+            </div>
+            <div class="becher-readout"><div class="block-label">Observed result</div><h3 id="becherProduct">Select substances and mix</h3><p id="becherEquation">The product and its state will appear here.</p><label class="temperature-control" for="becherTemperature"><span>Temperature</span><input id="becherTemperature" type="range" min="1" max="2000" value="298"/><output id="becherTemperatureValue">298 K</output></label><p class="becher-state" id="becherState">No reaction yet</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Expandable Full Futuristic Periodic Table -->
+    <section class="periodic-section" id="periodicSection" hidden>
+      <div class="periodic-inner">
+        <div class="periodic-header">
+          <div>
+            <span class="section-kicker" id="tableKicker">ALL 118 ELEMENTS · STANDARD TEMPERATURE &amp; PRESSURE</span>
+            <h2 id="tableTitle">Futuristic Periodic Table</h2>
+            <p class="periodic-sub" id="tableSub">Click any element to load its 3D atomic structure, blue energy levels, red nucleus, real-life photo, and complete properties.</p>
+          </div>
+
+          <div class="periodic-controls">
+            <label class="search-wrap" aria-label="Search elements">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7" />
+                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <input type="search" id="elementSearch" placeholder="Search symbol, name, or #..." autocomplete="off" />
+            </label>
+
+            <div class="state-filters" role="group" aria-label="Filter by state of matter">
+              <button type="button" class="state-btn is-active" data-phase="all" id="filterAllBtn">All (118)</button>
+              <button type="button" class="state-btn st-solid" data-phase="solid">
+                <i class="swatch-yellow"></i> <span id="filterSolidLbl">Solid</span>
+              </button>
+              <button type="button" class="state-btn st-liquid" data-phase="liquid">
+                <i class="swatch-green"></i> <span id="filterLiquidLbl">Liquid</span>
+              </button>
+              <button type="button" class="state-btn st-gas" data-phase="gas">
+                <i class="swatch-red"></i> <span id="filterGasLbl">Gas</span>
+              </button>
+            </div>
+            <button type="button" class="rx-btn-sec" id="editTableBtn" aria-pressed="false">Edit table</button>
+            <button type="button" class="rx-btn-sec" id="resetTableBtn" hidden>Reset edits</button>
+          </div>
+        </div>
+
+        <div class="ptable-scroll">
+          <div class="ptable-grid" id="ptableGrid" role="grid" aria-label="Periodic Table of Elements"></div>
+        </div>
+        <p class="table-edit-help" id="tableEditHelp" hidden>Click an element to edit its name, category, phase, mass, and representative spectral wavelength. Photon energy updates from E = 1239.842 / wavelength (nm).</p>
+
+        <!-- Compact Chemical Engineering Connection Strip -->
+        <div class="chemeng-strip">
+          <div class="chem-card">
+            <span class="chem-kicker" id="eng1Kicker">01 · Reaction &amp; Catalysis</span>
+            <h3 id="eng1Title">Electron Shells Drive Reactivity</h3>
+            <p id="eng1Desc">Valence electrons in the outer blue orbitals dictate bond energies, oxidation states, and catalytic activity inside industrial reactors.</p>
+          </div>
+          <div class="chem-card">
+            <span class="chem-kicker" id="eng2Kicker">02 · Phase Equilibria</span>
+            <h3 id="eng2Title">States Shape Plant Design</h3>
+            <p id="eng2Desc">Yellow solids, green liquids, and red gases determine whether engineers specify hoppers, centrifugal pumps, compressors, or distillation columns.</p>
+          </div>
+          <div class="chem-card">
+            <span class="chem-kicker" id="eng3Kicker">03 · Nuclear &amp; Energy</span>
+            <h3 id="eng3Title">Nucleons Govern Isotopes</h3>
+            <p id="eng3Desc">Proton-to-neutron balance defines atomic mass, thermal properties, nuclear fuel cycles, and radioisotope tracers in chemical processes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="element-edit-dialog" id="elementEditDialog">
+    <form id="elementEditForm" method="dialog">
+      <div class="panel-header"><div><span class="panel-kicker">PERIODIC TABLE EDITOR</span><h2 id="editElementTitle">Edit element</h2></div><button class="panel-close" value="cancel" aria-label="Close editor">×</button></div>
+      <label>Name<input name="name" required /></label>
+      <label>Category<input name="category" required /></label>
+      <label>Phase<select name="phase"><option value="solid">Solid</option><option value="liquid">Liquid</option><option value="gas">Gas</option></select></label>
+      <label>Atomic mass (u)<input name="mass" type="number" step="any" min="0" required /></label>
+      <label>Wavelength (nm)<input name="wavelengthNm" type="number" step="any" min="0.01" /></label>
+      <label>Photon energy (eV)<input name="photonEv" type="number" step="any" min="0" /></label>
+      <div class="edit-actions"><button class="rx-btn-sec" value="cancel">Cancel</button><button class="rx-btn-primary" id="saveElementEdit" value="default">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <span id="footerLeft">ChemEng 3D · Interactive Atomic &amp; Periodic Explorer</span>
+    <span><span id="legSolid">Solid</span>: <strong class="txt-yellow">Yellow</strong> · <span id="legLiquid">Liquid</span>: <strong class="txt-green">Green</strong> · <span id="legGas">Gas</span>: <strong class="txt-red">Red</strong></span>
+  </footer>
+
+  <script src="elements.js"></script>
+  <script src="i18n.js"></script>
+  <script src="element-visuals.js"></script>
+  <script src="reactions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
