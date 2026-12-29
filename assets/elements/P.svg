@@ -1,0 +1,11 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 156" role="img" aria-label="Phosphorus specimen, element P">
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#172334"/><stop offset="1" stop-color="#030508"/></radialGradient>
+    <linearGradient id="sample" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#efd469"/><stop offset="1" stop-color="#9b7122"/></linearGradient>
+  </defs>
+  <rect width="200" height="156" fill="url(#bg)"/>
+      <ellipse cx="100" cy="127" rx="64" ry="13" fill="#efd469" opacity=".2"/>
+    <polygon points="100,24 140,59 131,116 76,125 58,66" fill="url(#sample)" stroke="#ffffff9c" stroke-width="2"/>
+    <path d="M100 24l2 58 38-23M58 66l44 16-26 43M102 82l29 34" fill="#ffffff28" stroke="#ffffff4d" stroke-width="1.5"/>
+    <polygon points="44,89 65,75 77,120 51,124" fill="#9b7122" opacity=".9"/>
+</svg>
